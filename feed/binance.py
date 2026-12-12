@@ -27,8 +27,9 @@ def record(f, line):
     f.write(json.dumps(line) + "\n")
     f.flush()
 
-async def stream():
-    book = MirrorBook()
+async def stream(book=None, on_update=None):
+    if book is None:
+        book = MirrorBook()
     os.makedirs("data", exist_ok=True)
     with open(RECORD_PATH, "a") as f:
         async with connect(URL) as websocket:
@@ -45,8 +46,11 @@ async def stream():
                         raise RuntimeError("missed update, reconnect")
                     synced = True
                 handle_message(data, book)
-                record(f, {"type": "update", "E": data["E"], "U": data["U"],
-                           "u": data["u"], "b": data["b"], "a": data["a"]})
+                update = {"type": "update", "E": data["E"], "U": data["U"],
+                          "u": data["u"], "b": data["b"], "a": data["a"]}
+                record(f, update)
+                if on_update is not None:
+                    await on_update(update)
                 best_bid = max(book.bids)
                 best_ask = min(book.asks)
                 print(f"bid {best_bid} @ {book.bids[best_bid]} | ask {best_ask} @ {book.asks[best_ask]}")
