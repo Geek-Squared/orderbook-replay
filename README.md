@@ -2,6 +2,8 @@
 
 A live mirror of the Binance **EUR/USDT** level-2 order book, a deterministic recorder and replay of that book, and a React + TypeScript viewer that shows the top of book and a cumulative depth chart.
 
+![Order book replay demo](docs/demo.gif)
+
 - **Feed** (`feed/binance.py`): syncs a REST depth snapshot with the `eurusdt@depth@100ms` diff stream into an in-memory `MirrorBook`, and records every snapshot and applied update to JSONL.
 - **Server** (`server/app.py`): a FastAPI WebSocket server at `/ws`. In `live` mode it fans the feed out to every connected client; in `replay` mode it plays a recorded JSONL file back to each client at the recorded pace.
 - **Viewer** (`web/`): React 19 + TypeScript (Vite) with styled-components. It shows a connection status line, a 10-level bid/ask ladder, and a Canvas depth chart.
@@ -59,7 +61,7 @@ Prices are stored as `float` keys. For EUR/USDT tick sizes this is fine in pract
 - **Mutable book, one React commit per frame.** Incoming messages update a `bookRef` directly. A single `requestAnimationFrame` callback then copies the book into React state, so a burst of messages within one frame results in one render.
 - **Validated messages.** `parseBookMessage` checks the shape of each frame and returns `null` for anything malformed, so bad input is ignored rather than corrupting the book.
 - **Ladder.** The top 10 bids and asks are rendered as HTML table rows. Each `BookRow` is wrapped in `React.memo` and keyed by price, so only rows whose price or quantity changed re-render.
-- **Depth chart.** A `memo`ised `<canvas>` receives `bookRef`, so it draws without causing React renders. It computes cumulative depth for up to 100 levels per side and centres the x-axis on the mid price with a fixed span of +/-0.3%, so distant outlier levels don't squash the visible range. The backing store is scaled by `devicePixelRatio` for sharp lines on high-DPI screens. The depth chart is still in progress.
+- **Depth chart.** A `memo`ised `<canvas>` receives `bookRef`, so it draws without causing React renders. It computes cumulative depth for up to 100 levels per side and centres the x-axis on the mid price with a fixed span of +/-0.3%, so distant outlier levels don't squash the visible range. The backing store is scaled by `devicePixelRatio` for sharp lines on high-DPI screens.
 - **Reconnects.** If the socket closes, the viewer reconnects with exponential backoff (1 s doubling up to 10 s) and shows `connecting`, `live` or `reconnecting`. Every new connection starts with a server snapshot, and a snapshot **replaces** the local book instead of merging into it, so levels left over from before a disconnect cannot linger. Messages from an old socket are ignored.
 
 ## Running locally
