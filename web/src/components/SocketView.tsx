@@ -6,7 +6,7 @@ import BookRow from './BookRow'
 import { StatusText, StatusValue, Tables } from './SocketView.styles'
 import DepthChart from './DepthChart'
 
-const URL = "ws://127.0.0.1:8001/ws"
+const URL = import.meta.env.VITE_WS_URL || "ws://127.0.0.1:8001/ws"
 
 const RECONNECT_BASE_MS = 1000
 const RECONNECT_MAX_MS = 10000

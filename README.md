@@ -2,6 +2,8 @@
 
 A live mirror of the Binance **EUR/USDT** level-2 order book, a deterministic recorder and replay of that book, and a React + TypeScript viewer that shows the top of book and a cumulative depth chart.
 
+**Live Demo:** [orderbook-replay.vercel.app](https://orderbook-replay.vercel.app)
+
 ![Order book replay demo](docs/demo.gif)
 
 - **Feed** (`feed/binance.py`): syncs a REST depth snapshot with the `eurusdt@depth@100ms` diff stream into an in-memory `MirrorBook`, and records every snapshot and applied update to JSONL.

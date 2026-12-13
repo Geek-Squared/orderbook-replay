@@ -89,6 +89,11 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 
 
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 def read_replay(path):
     with open(path) as f:
         return [json.loads(line) for line in f if line.strip()]
